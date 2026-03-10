@@ -53,8 +53,8 @@ body {
 /* --- REDESIGNED CARD --- */
 .issue-card-container {
   background: var(--bg-dark-surface);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   border: 1px solid var(--border-color);
@@ -148,3 +148,70 @@ body {
 .btn-dispute:hover { background-color: var(--red-accent); color: white; }
 .btn-share { background-color: transparent; color: var(--text-secondary); border-color: var(--border-color); }
 .btn-share:hover { border-color: var(--text-primary); color: var(--text-primary); }
+
+.dispute-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 20, 0.75);
+  z-index: 4000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.dispute-modal {
+  width: min(560px, 100%);
+  background: var(--bg-dark-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 1.25rem;
+}
+
+.dispute-modal h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.dispute-modal p {
+  margin: 0.5rem 0 1rem;
+  color: var(--text-secondary);
+}
+
+.dispute-textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 110px;
+  background: var(--bg-dark-deep);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.dispute-textarea.error {
+  border-color: var(--red-accent);
+  box-shadow: 0 0 0 2px rgba(255, 77, 109, 0.2);
+}
+
+.dispute-meta {
+  margin-top: 0.5rem;
+  display: flex;
+  justify-content: flex-end;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.dispute-error {
+  margin-top: 0.5rem;
+  color: #fecaca;
+  font-size: 0.85rem;
+}
+
+.dispute-actions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}

@@ -42,9 +42,12 @@ const issueSchema = new mongoose.Schema(
     verificationsCount: { type: Number, default: 0 },
     commentsCount: { type: Number, default: 0 },
     primaryMediaId: { type: mongoose.Schema.Types.ObjectId, ref: "IssueMedia" },
+    resolutionProofMediaId: { type: mongoose.Schema.Types.ObjectId, ref: "IssueMedia" },
     authorityFeedback: String,
     verifiedAt: Date,
-    resolvedAt: Date
+    resolvedAt: Date,
+    disputeWindowEndsAt: Date,
+    closedAt: Date
   },
   { timestamps: true }
 );

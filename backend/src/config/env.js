@@ -20,5 +20,6 @@ export const env = {
   maxFileSizeMb: toNumber(process.env.MAX_FILE_SIZE_MB, 8),
   captureSessionTtlSeconds: toNumber(process.env.CAPTURE_SESSION_TTL_SECONDS, 90),
   maxCaptureSkewSeconds: toNumber(process.env.MAX_CAPTURE_SKEW_SECONDS, 300),
-  duplicateRadiusMeters: toNumber(process.env.DUPLICATE_RADIUS_METERS, 100)
+  duplicateRadiusMeters: toNumber(process.env.DUPLICATE_RADIUS_METERS, 100),
+  resolutionDisputeWindowHours: toNumber(process.env.RESOLUTION_DISPUTE_WINDOW_HOURS, 24)
 };

@@ -9,6 +9,7 @@ import "../../styles/CitizenDashboard.css"; // Using the new CSS file
 import Footer from "../../components/Footer.jsx";
 import Navbar from "../../components/Navbar.jsx";
 import Games from "./Games.jsx";
+import { issueService } from "../../services/issueService";
 
 // Helper hook for responsive design
 const useWindowSize = () => {
@@ -27,13 +28,36 @@ export default function CitizenDashboard() {
   const [width] = useWindowSize();
   const isMobile = width < 768;
 
-  // Added dynamic stats for the dashboard
   const [stats, setStats] = useState({
-    reported: 12,
-    resolved: 8,
-    pending: 4,
-    points: 1250,
+    reported: 0,
+    resolved: 0,
+    pending: 0,
+    points: 0,
   });
+
+  useEffect(() => {
+    const loadStats = async () => {
+      try {
+        const data = await issueService.listIssues({ my: true, page: 1, limit: 100 });
+        const items = data.items || [];
+        const reported = items.length;
+        const resolved = items.filter((item) => item.status === "resolved").length;
+        const pending = items.filter((item) => !["resolved", "closed", "rejected"].includes(item.status)).length;
+
+        const points = items.reduce((total, item) => {
+          const supportPoints = (item.upvotesCount || 0) + (item.verificationsCount || 0) * 2;
+          const resolvedBonus = item.status === "resolved" ? 10 : 0;
+          return total + supportPoints + resolvedBonus;
+        }, 0);
+
+        setStats({ reported, resolved, pending, points });
+      } catch (_err) {
+        setStats({ reported: 0, resolved: 0, pending: 0, points: 0 });
+      }
+    };
+
+    loadStats();
+  }, []);
 
   const [posts, setPosts] = useState([
     {
@@ -80,6 +104,27 @@ export default function CitizenDashboard() {
         )}
 
         <main className="citizen-main">
+          {active === "dashboard" && (
+            <section className="citizen-stats-strip">
+              <article className="citizen-stat-card">
+                <p>Reported</p>
+                <h3>{stats.reported}</h3>
+              </article>
+              <article className="citizen-stat-card">
+                <p>Resolved</p>
+                <h3>{stats.resolved}</h3>
+              </article>
+              <article className="citizen-stat-card">
+                <p>Pending</p>
+                <h3>{stats.pending}</h3>
+              </article>
+              <article className="citizen-stat-card">
+                <p>Points</p>
+                <h3>{stats.points}</h3>
+              </article>
+            </section>
+          )}
+
           {/* Main content is now rendered by the Feed component */}
           <Feed
             view={active}

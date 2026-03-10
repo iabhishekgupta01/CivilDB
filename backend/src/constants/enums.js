@@ -10,6 +10,7 @@ export const ISSUE_STATUS = {
   VERIFIED: "verified",
   IN_PROGRESS: "in_progress",
   RESOLVED: "resolved",
+  CLOSED: "closed",
   REJECTED: "rejected",
   DISPUTED: "disputed"
 };

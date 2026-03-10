@@ -20,6 +20,8 @@ Optional future switch (still can be free tier): Cloudinary or S3-compatible sto
 - GeoJSON issue location with `2dsphere` index
 - Duplicate issue discovery by geospatial radius
 - Full issue lifecycle: report, upvote, verify, status updates, dispute, admin review
+- Resolution safety window: after staff marks `resolved`, issue stays open for `24h` (configurable) for disputes
+- Auto close: if no active dispute exists after the window, issue is auto-moved to `closed` with resolution proof retained
 - Staff queue and admin dispute endpoints
 
 ## Setup
@@ -45,7 +47,7 @@ Copy-Item .env.example .env
 
 3. Run MongoDB locally (or use Atlas free URI in `.env`).
 
-4. Seed demo users (optional)
+4. Seed demo users + demo issue data (optional)
 
 ```bash
 npm run seed
@@ -59,11 +61,19 @@ npm run dev
 
 API base URL: `http://localhost:5000/api/v1`
 
+Lifecycle config:
+- `RESOLUTION_DISPUTE_WINDOW_HOURS` (default `24`)
+
 ## Demo Accounts
 
 - citizen: `citizen@civiclink.app` / `password123`
 - staff: `staff@civiclink.app` / `password123`
 - admin: `admin@civiclink.app` / `password123`
+- citizen: `asha@civiclink.app` / `password123`
+- citizen: `rohit@civiclink.app` / `password123`
+- citizen: `meera@civiclink.app` / `password123`
+
+The seed also inserts demo `issues`, `issue media`, `votes`, `status history`, and one open `dispute`.
 
 ## Important Upload Flow
 

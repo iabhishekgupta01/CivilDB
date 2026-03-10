@@ -43,11 +43,21 @@ export const duplicateQuerySchema = z.object({
   radiusM: z.coerce.number().min(10).max(5000).optional()
 });
 
-export const statusUpdateSchema = z.object({
-  toStatus: z.enum(Object.values(ISSUE_STATUS)),
-  note: z.string().max(1000).optional(),
-  proofMediaId: z.string().min(12).optional()
-});
+export const statusUpdateSchema = z
+  .object({
+    toStatus: z.enum(Object.values(ISSUE_STATUS)),
+    note: z.string().max(1000).optional(),
+    proofMediaId: z.string().min(12).optional()
+  })
+  .superRefine((value, ctx) => {
+    if (value.toStatus === ISSUE_STATUS.RESOLVED && !value.proofMediaId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["proofMediaId"],
+        message: "Resolution proof is required when marking issue as resolved"
+      });
+    }
+  });
 
 export const disputeSchema = z.object({
   reason: z.string().min(10).max(1500),

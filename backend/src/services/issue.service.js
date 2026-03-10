@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { env } from "../config/env.js";
-import { ISSUE_STATUS, VOTE_TYPE } from "../constants/enums.js";
+import { ISSUE_STATUS, MEDIA_KIND, VOTE_TYPE } from "../constants/enums.js";
 import { Issue } from "../models/Issue.js";
 import { IssueMedia } from "../models/IssueMedia.js";
 import { IssueVote } from "../models/IssueVote.js";
@@ -17,6 +17,63 @@ const asObjectIdArray = (ids) => {
     }
   }
   return ids.map((id) => new mongoose.Types.ObjectId(id));
+};
+
+const getDisputeWindowEnd = (fromDate = new Date()) => {
+  const ms = env.resolutionDisputeWindowHours * 60 * 60 * 1000;
+  return new Date(fromDate.getTime() + ms);
+};
+
+const getResolutionProof = async ({ proofMediaId, userId }) => {
+  if (!proofMediaId) {
+    throw new ApiError(400, "Resolution proof is required when marking issue as resolved");
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(proofMediaId)) {
+    throw new ApiError(400, "Invalid proof media id");
+  }
+
+  const media = await IssueMedia.findById(proofMediaId);
+  if (!media) throw new ApiError(404, "Resolution proof media not found");
+  if (media.uploadedBy.toString() !== userId.toString()) {
+    throw new ApiError(403, "Resolution proof media must be uploaded by the acting staff");
+  }
+  if (media.kind !== MEDIA_KIND.RESOLUTION_PROOF) {
+    throw new ApiError(400, "Proof media must be uploaded with kind 'resolution_proof'");
+  }
+
+  return media;
+};
+
+const autoCloseExpiredResolvedIssues = async () => {
+  const now = new Date();
+  const candidates = await Issue.find({
+    status: ISSUE_STATUS.RESOLVED,
+    disputeWindowEndsAt: { $lte: now }
+  });
+
+  for (const issue of candidates) {
+    const hasOpenDispute = await IssueDispute.exists({
+      issueId: issue._id,
+      status: { $in: ["open", "reviewed"] }
+    });
+
+    if (hasOpenDispute) continue;
+
+    const fromStatus = issue.status;
+    issue.status = ISSUE_STATUS.CLOSED;
+    issue.closedAt = now;
+    await issue.save();
+
+    await IssueStatusHistory.create({
+      issueId: issue._id,
+      fromStatus,
+      toStatus: ISSUE_STATUS.CLOSED,
+      changedBy: issue.currentAssigneeId || issue.reporterId,
+      note: "Auto-closed after dispute window elapsed with no active dispute",
+      proofMediaId: issue.resolutionProofMediaId || undefined
+    });
+  }
 };
 
 export const createIssue = async ({ user, payload }) => {
@@ -93,6 +150,8 @@ export const findDuplicates = async ({ lat, lon, category, radiusM }) => {
 };
 
 export const listIssues = async ({ user, query }) => {
+  await autoCloseExpiredResolvedIssues();
+
   const { status, category, my, lat, lon, radiusM, page, limit } = query;
   const filter = {};
 
@@ -134,9 +193,12 @@ export const listIssues = async ({ user, query }) => {
 };
 
 export const getIssueById = async (issueId) => {
+  await autoCloseExpiredResolvedIssues();
+
   const issue = await Issue.findById(issueId)
     .populate("reporterId", "name role")
     .populate("primaryMediaId", "storage.url watermark.processedUrl captureMeta")
+    .populate("resolutionProofMediaId", "storage.url watermark.processedUrl kind")
     .lean();
 
   if (!issue) throw new ApiError(404, "Issue not found");
@@ -193,13 +255,30 @@ export const verifyIssue = async ({ issueId, userId }) => {
 };
 
 export const updateIssueStatus = async ({ issueId, userId, payload }) => {
+  await autoCloseExpiredResolvedIssues();
+
   const issue = await Issue.findById(issueId);
   if (!issue) throw new ApiError(404, "Issue not found");
+
+  if (payload.toStatus === ISSUE_STATUS.CLOSED) {
+    throw new ApiError(403, "Issues are closed automatically after dispute window");
+  }
 
   const fromStatus = issue.status;
   issue.status = payload.toStatus;
 
-  if (payload.toStatus === ISSUE_STATUS.RESOLVED) issue.resolvedAt = new Date();
+  if (payload.toStatus === ISSUE_STATUS.RESOLVED) {
+    const proofMedia = await getResolutionProof({ proofMediaId: payload.proofMediaId, userId });
+    issue.resolvedAt = new Date();
+    issue.closedAt = null;
+    issue.resolutionProofMediaId = proofMedia._id;
+    issue.disputeWindowEndsAt = getDisputeWindowEnd(issue.resolvedAt);
+    proofMedia.issueId = issue._id;
+    await proofMedia.save();
+  } else {
+    issue.disputeWindowEndsAt = null;
+  }
+
   if (payload.note) issue.authorityFeedback = payload.note;
 
   await issue.save();
@@ -217,8 +296,27 @@ export const updateIssueStatus = async ({ issueId, userId, payload }) => {
 };
 
 export const createDispute = async ({ issueId, userId, payload }) => {
+  await autoCloseExpiredResolvedIssues();
+
   const issue = await Issue.findById(issueId);
   if (!issue) throw new ApiError(404, "Issue not found");
+
+  if (issue.status !== ISSUE_STATUS.RESOLVED) {
+    throw new ApiError(409, "Only resolved issues can be disputed");
+  }
+
+  if (!issue.disputeWindowEndsAt || issue.disputeWindowEndsAt <= new Date()) {
+    throw new ApiError(409, "Dispute window has expired for this issue");
+  }
+
+  const existingOpenDispute = await IssueDispute.findOne({
+    issueId,
+    status: { $in: ["open", "reviewed"] }
+  });
+
+  if (existingOpenDispute) {
+    throw new ApiError(409, "A dispute for this issue is already under review");
+  }
 
   const dispute = await IssueDispute.create({
     issueId,
@@ -243,10 +341,12 @@ export const createDispute = async ({ issueId, userId, payload }) => {
 };
 
 export const reviewDispute = async ({ disputeId, adminUserId, payload }) => {
+  await autoCloseExpiredResolvedIssues();
+
   const dispute = await IssueDispute.findById(disputeId);
   if (!dispute) throw new ApiError(404, "Dispute not found");
 
-  dispute.status = "reviewed";
+  dispute.status = payload.decision;
   dispute.reviewedBy = adminUserId;
   dispute.reviewedAt = new Date();
   dispute.adminNote = payload.adminNote;
@@ -257,6 +357,12 @@ export const reviewDispute = async ({ disputeId, adminUserId, payload }) => {
 
   const fromStatus = issue.status;
   issue.status = payload.decision === "accepted" ? ISSUE_STATUS.IN_PROGRESS : ISSUE_STATUS.RESOLVED;
+  if (issue.status === ISSUE_STATUS.RESOLVED) {
+    issue.resolvedAt = new Date();
+    issue.disputeWindowEndsAt = getDisputeWindowEnd(issue.resolvedAt);
+  } else {
+    issue.disputeWindowEndsAt = null;
+  }
   await issue.save();
 
   await IssueStatusHistory.create({
@@ -279,6 +385,8 @@ export const getAdminDisputes = async () => {
 };
 
 export const getStaffQueue = async () => {
+  await autoCloseExpiredResolvedIssues();
+
   return Issue.find({ status: { $in: [ISSUE_STATUS.VERIFIED, ISSUE_STATUS.IN_PROGRESS, ISSUE_STATUS.DISPUTED] } })
     .populate("reporterId", "name")
     .populate("primaryMediaId", "storage.url watermark.processedUrl")
