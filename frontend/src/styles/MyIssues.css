@@ -1,0 +1,150 @@
+/* --- CYBERPUNK GLASS THEME & BASE --- */
+:root {
+  --bg-dark-deep: #0a0a14;
+  --bg-dark-surface: rgba(28, 28, 46, 0.6);
+  --primary-accent: #00f2fe;
+  --primary-accent-glow: rgba(0, 242, 254, 0.3);
+  --green-accent: #00ff95;
+  --green-accent-glow: rgba(0, 255, 149, 0.3);
+  --orange-accent: #ffae57;
+  --orange-accent-glow: rgba(255, 174, 87, 0.3);
+  --red-accent: #ff4d6d;
+  --text-primary: #f0f0f0;
+  --text-secondary: #a8a8cd;
+  --border-color: rgba(58, 58, 90, 0.8);
+  --radius-lg: 16px;
+  --shadow-lg: 0 10px 40px -10px rgba(0, 0, 0, 0.6);
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background-color: var(--bg-dark-deep);
+}
+
+/* --- MAIN CONTAINER & HEADER --- */
+.my-issues-container {
+  max-width: 800px;
+  margin: 3rem auto;
+  padding: 1rem;
+}
+.my-issues-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+.my-issues-header h1 {
+  font-size: 2.8rem;
+  color: var(--text-primary);
+  background: linear-gradient(90deg, var(--primary-accent), var(--green-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+}
+.my-issues-header p {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin-top: 0.5rem;
+}
+
+.issues-list {
+  display: grid;
+  gap: 2rem;
+}
+
+/* --- REDESIGNED CARD --- */
+.issue-card-container {
+  background: var(--bg-dark-surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+.issue-card-container:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 50px -10px rgba(0,0,0,0.8);
+}
+
+/* --- STATUS-BASED GLOWS ON HOVER --- */
+.issue-card-container.resolved:hover { box-shadow: 0 0 30px var(--green-accent-glow); }
+.issue-card-container.in-progress:hover { box-shadow: 0 0 30px var(--primary-accent-glow); }
+.issue-card-container.issued:hover { box-shadow: 0 0 30px var(--orange-accent-glow); }
+
+.card-bg-image {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.2;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.issue-card-container:hover .card-bg-image {
+  opacity: 0.3;
+  transform: scale(1.05);
+}
+.card-bg-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(to top, rgba(18, 18, 28, 0.9) 20%, rgba(18, 18, 28, 0.2) 100%);
+}
+
+.card-content {
+  position: relative;
+  z-index: 2;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 200px;
+}
+
+.card-header { display: flex; justify-content: space-between; align-items: center; }
+.card-points { font-weight: 600; color: var(--primary-accent); background: var(--primary-accent-glow); padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; }
+.card-status { font-weight: 600; color: var(--text-primary); }
+.resolved .card-status { color: var(--green-accent); }
+.in-progress .card-status { color: var(--primary-accent); }
+.issued .card-status { color: var(--orange-accent); }
+
+.card-body { margin: auto 0; }
+.card-body h3 { font-size: 1.5rem; color: var(--text-primary); margin: 0; line-height: 1.4; }
+.card-description-snippet { font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem; line-height: 1.5; }
+
+.card-footer { display: flex; justify-content: space-between; align-items: center; }
+.card-timestamp { font-size: 0.8rem; color: var(--text-secondary); }
+.card-chevron { color: var(--text-secondary); transition: transform 0.3s ease; }
+
+/* --- EXPANDABLE DETAILS --- */
+.card-details {
+  position: relative;
+  z-index: 2;
+  padding: 0 1.5rem 1.5rem 1.5rem;
+}
+.details-section {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-color);
+}
+.details-section h4 { margin: 0 0 1rem 0; color: var(--text-secondary); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+.feedback-text { color: var(--text-primary); line-height: 1.6; background-color: rgba(18, 18, 28, 0.7); padding: 1rem; border-radius: 10px; }
+
+/* --- TIMELINE --- */
+.timeline { position: relative; padding-left: 25px; border-left: 2px solid var(--border-color); }
+.timeline-item { position: relative; margin-bottom: 1.5rem; }
+.timeline-item:last-child { margin-bottom: 0; }
+.timeline-dot { position: absolute; left: -35px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background-color: var(--border-color); }
+.timeline-item:first-child .timeline-dot { background-color: var(--primary-accent); box-shadow: 0 0 10px var(--primary-accent); }
+.timeline-status { font-weight: 600; color: var(--text-primary); }
+.timeline-date { font-size: 0.8rem; color: var(--text-secondary); margin-left: 0.5rem; }
+.timeline-details { margin: 0.25rem 0 0 0; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; }
+
+/* --- ACTION BUTTONS --- */
+.card-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+.btn-confirm, .btn-dispute, .btn-share { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid transparent; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.2s ease; }
+.btn-confirm { background-color: var(--green-accent-glow); color: var(--green-accent); border-color: var(--green-accent); }
+.btn-confirm:hover { background-color: var(--green-accent); color: var(--bg-dark-deep); }
+.btn-dispute { background-color: transparent; color: var(--red-accent); border-color: var(--red-accent); }
+.btn-dispute:hover { background-color: var(--red-accent); color: white; }
+.btn-share { background-color: transparent; color: var(--text-secondary); border-color: var(--border-color); }
+.btn-share:hover { border-color: var(--text-primary); color: var(--text-primary); }

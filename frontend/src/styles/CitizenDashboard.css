@@ -1,0 +1,215 @@
+/* ---  VARIABLES & BASE STYLES --- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-dark: #121212;
+  --bg-surface: #1E1E1E;
+  --bg-surface-2: #2a2a2a;
+  --primary: #8A2BE2; /* A vibrant purple */
+  --primary-light: rgba(138, 43, 226, 0.1);
+  --secondary: #00A8E8;
+  --text-primary: #EAEAEA;
+  --text-secondary: #A0A0A0;
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  --font-family: 'Inter', sans-serif;
+}
+
+body {
+  margin: 0;
+  margin-top:3rem;
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* --- SCROLL ANIMATION --- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-in {
+  opacity: 0;
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+/* Delay for staggered effect (use inline style in React) */
+.animate-in:nth-child(2) { animation-delay: 0.1s; }
+.animate-in:nth-child(3) { animation-delay: 0.2s; }
+/* etc. */
+
+
+/* --- MOBILE-FIRST LAYOUT --- */
+.citizen-root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.citizen-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.citizen-main {
+  flex-grow: 1;
+  padding: 20px 15px 100px 15px; /* Padding bottom for bottom nav */
+  overflow-y: auto;
+}
+
+/* Right aside is hidden on mobile */
+.citizen-right {
+  display: none;
+}
+
+
+/* --- BOTTOM NAVIGATION (MOBILE) --- */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 70px;
+  background: rgba(30, 30, 30, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 1000;
+}
+
+.bottom-nav-item {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  transition: var(--transition);
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.bottom-nav-item.active {
+  color: var(--primary);
+  transform: translateY(-5px);
+}
+
+.bottom-nav-item svg {
+  font-size: 22px;
+}
+
+
+/* --- IMPROVED ISSUE CARD --- */
+.issue-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+  border: 1px solid var(--bg-surface-2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  position: relative;
+  overflow: hidden;
+}
+
+.issue-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+}
+
+.issue-card[data-status="Pending"]::before { background-color: #FFA500; /* Orange */ }
+.issue-card[data-status="In Progress"]::before { background-color: var(--secondary); /* Blue */ }
+.issue-card[data-status="Resolved"]::before { background-color: #32CD32; /* Green */ }
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.card-header h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.4;
+}
+.status-tag {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-tag[data-status="Pending"] { background: rgba(255, 165, 0, 0.1); color: #FFA500; }
+.status-tag[data-status="In Progress"] { background: rgba(0, 168, 232, 0.1); color: var(--secondary); }
+.status-tag[data-status="Resolved"] { background: rgba(50, 205, 50, 0.1); color: #32CD32; }
+
+
+.card-body p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 15px;
+  border-top: 1px solid var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.card-footer .location, .card-footer .upvotes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+/* --- DESKTOP & TABLET STYLES --- */
+@media (min-width: 768px) {
+  .citizen-layout {
+    display: grid;
+    grid-template-columns: 80px 1fr; /* Collapsed sidebar */
+    padding: 20px;
+    gap: 20px;
+    height: auto;
+    min-height: 100vh;
+  }
+  .citizen-main {
+    padding: 0;
+    padding-bottom: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .citizen-layout {
+    grid-template-columns: 250px 1fr 320px; /* Full layout */
+  }
+  .citizen-right {
+    display: block; /* Show gamification panel */
+  }
+}

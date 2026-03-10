@@ -1,0 +1,47 @@
+.dynamic-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, #001f3f, #000814, #000);
+  z-index: 0;
+  overflow: hidden;
+  animation: moveGradient 12s ease-in-out infinite alternate;
+}
+
+/* Smooth moving gradient */
+@keyframes moveGradient {
+  0% {
+    background-position: 0% 50%;
+    background-size: 120% 120%;
+  }
+  50% {
+    background-position: 100% 50%;
+    background-size: 150% 150%;
+  }
+  100% {
+    background-position: 0% 50%;
+    background-size: 120% 120%;
+  }
+}
+
+/* Floating particles */
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(0, 180, 255, 0.6);
+  box-shadow: 0 0 12px rgba(0, 200, 255, 0.9);
+  animation: floatParticle 10s linear infinite;
+}
+
+@keyframes floatParticle {
+  from {
+    transform: translateY(100vh) scale(0.5);
+    opacity: 0.5;
+  }
+  to {
+    transform: translateY(-10vh) scale(1);
+    opacity: 0;
+  }
+}

@@ -1,0 +1,178 @@
+/* --- GAMIFICATION PANEL THEME & BASE --- */
+:root {
+  --bg-dark-deep: #12121c;
+  --bg-dark-surface: rgba(28, 28, 46, 0.7);
+  --primary-accent: #00f2fe;
+  --primary-accent-glow: rgba(0, 242, 254, 0.15);
+  --text-primary: #f0f0f0;
+  --text-secondary: #a8a8cd;
+  --border-color: rgba(58, 58, 90, 0.7);
+  --radius-lg: 16px;
+  --shadow-lg: 0 10px 40px -10px rgba(0, 0, 0, 0.6);
+  --green: #00ff95;
+  --red: #ff4d6d;
+}
+
+.gamification-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.card {
+  background: var(--bg-dark-surface);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+}
+.card h4 {
+  margin: 0 0 1rem 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* --- 1. RELIABILITY SCORE --- */
+.reliability-card {
+  cursor: pointer;
+  border-color: var(--primary-accent);
+  background: linear-gradient(135deg, var(--bg-dark-surface) 0%, var(--primary-accent-glow) 100%);
+}
+.reliability-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.reliability-header svg {
+  width: 24px;
+  height: 24px;
+  color: var(--primary-accent);
+}
+.reliability-score {
+  font-size: 4rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.1;
+  color: var(--text-primary);
+  text-shadow: 0 0 20px var(--primary-accent-glow);
+  margin: 1rem 0;
+}
+.reliability-breakdown {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  overflow: hidden;
+}
+.reliability-breakdown p {
+  margin: 0.5rem 0;
+  color: var(--green);
+}
+.reliability-breakdown p.negative {
+  color: var(--red);
+}
+
+/* --- 2. PERSONAL STATS --- */
+.personal-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  text-align: center;
+}
+.stat-card svg {
+  width: 28px;
+  height: 28px;
+  color: var(--primary-accent);
+  margin-bottom: 0.5rem;
+}
+.stat-value {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.stat-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+}
+
+/* --- 3. NEXT BADGE --- */
+.next-badge {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.badge-icon {
+  font-size: 3rem;
+  background: var(--bg-dark-deep);
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+}
+.badge-info {
+  flex: 1;
+}
+.badge-name {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.badge-description {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0.25rem 0 0.75rem 0;
+}
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-dark-deep);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary-accent);
+  border-radius: 8px;
+  box-shadow: 0 0 10px var(--primary-accent);
+}
+.progress-text {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-align: right;
+  display: block;
+  margin-top: 0.25rem;
+}
+
+/* --- 4. ACTIVITY TRACKER --- */
+.activity-tracker {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+}
+.day-cell {
+  background: var(--bg-dark-deep);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+.day-cell.active {
+  background-color: var(--primary-accent);
+  border-color: var(--primary-accent);
+  color: var(--bg-dark-deep);
+  box-shadow: 0 0 15px var(--primary-accent-glow);
+}

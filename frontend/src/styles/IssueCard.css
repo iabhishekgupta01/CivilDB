@@ -1,0 +1,105 @@
+.issue-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(18px);
+  transition: all 0.6s cubic-bezier(.2, .9, .2, 1);
+  overflow: hidden;
+}
+
+.issue-card.inview {
+  opacity: 1;
+  transform: none;
+}
+
+.issue-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.issue-meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.issue-category {
+  background: rgba(0, 200, 255, 0.08);
+  color: #00e6e6;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.issue-time {
+  color: #9fbec3;
+  font-size: 0.85rem;
+}
+
+.issue-status {
+  padding: 7px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.issue-status.pending {
+  background: rgba(255, 165, 0, 0.12);
+  color: orange;
+}
+
+.issue-status.resolved {
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+}
+
+.issue-status.issued {
+  background: rgba(255, 255, 255, 0.02);
+  color: #9fbec3;
+}
+
+.issue-title {
+  margin: 0;
+  color: #e6f7f7;
+  font-size: 1.05rem;
+}
+
+.issue-desc {
+  color: #cfeff1;
+  margin: 8px 0 10px;
+  line-height: 1.45;
+}
+
+.issue-img {
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.issue-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: #cfeff1;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.icon-btn.liked {
+  color: #00c6ff;
+  text-shadow: 0 0 6px rgba(0, 200, 255, 0.2);
+}

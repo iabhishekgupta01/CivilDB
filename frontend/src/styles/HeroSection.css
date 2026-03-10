@@ -1,0 +1,213 @@
+/* Main Section */
+.hero {
+  min-height: 100vh;
+  padding: 4rem 5% 5rem;
+  color: #fff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Hero Header */
+.hero-header {
+  text-align: center;
+  max-width: 900px;
+  margin-bottom: 4rem;
+}
+
+.hero-title {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #00aaff;
+  margin-bottom: 1rem;
+  text-shadow: 0px 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.hero-subtitle {
+  font-size: 1.3rem;
+  color: #cfd8dc;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+.hero-cta {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.btn {
+  padding: 0.8rem 1.6rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-primary {
+  background: #0077cc;
+  color: #fff;
+  border: none;
+}
+.btn-primary:hover {
+  background: #0099ff;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid #00aaff;
+  color: #00aaff;
+}
+.btn-outline:hover {
+  background: #00aaff;
+  color: #fff;
+}
+
+/* Stats */
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.stat {
+  text-align: center;
+}
+.stat-num {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #00c3ff;
+}
+.stat-label {
+  font-size: 1rem;
+  color: #aaa;
+}
+
+/* Features */
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+  max-width: 900px;
+}
+
+.feature-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: rgba(0, 25, 50, 0.8);
+  border: 1px solid rgba(0, 120, 255, 0.3);
+  border-radius: 12px;
+  box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s ease;
+}
+
+.feature-card.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.feature-icon {
+  font-size: 2rem;
+  color: #00aaff;
+  min-width: 40px;
+}
+
+.feature-card h3 {
+  color: #00c3ff;
+  font-size: 1.3rem;
+  margin-bottom: 0.5rem;
+}
+
+.feature-card p {
+  color: #d0d8df;
+  line-height: 1.5;
+  font-size: 1rem;
+}
+
+/* Reveal on Scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s ease-out;
+}
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 2.2rem;
+  }
+  .hero-subtitle {
+    font-size: 1rem;
+  }
+  .hero-cta {
+    flex-direction: column;
+  }
+  .feature-card {
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+  }
+}
+
+
+
+
+/* Delays for each stat to make them appear one by one */
+.hero-stat:nth-child(1) {
+  animation-delay: 0.3s;
+}
+
+.hero-stat:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+.hero-stat:nth-child(3) {
+  animation-delay: 0.9s;
+}
+
+.hero-stat:nth-child(4) {
+  animation-delay: 1.2s;
+}
+
+
+.hero-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100vh; /* full viewport height */
+  overflow: hidden;
+}
+
+.hero-content {
+  position: relative; /* on top of background */
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  padding: 2rem;
+}
+
+/* Optional: add a slight blur overlay on background */
+.hero-wrapper::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  backdrop-filter: blur(2px);
+  z-index: 0;
+}
